@@ -1,0 +1,14 @@
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        exclusiveContent {
+            forRepository { maven { url = uri('https://jitpack.io') } }
+            filter { includeModule('com.github.mik3y', 'usb-serial-for-android') }
+        }
+    }
+}
+rootProject.name = 'BOSDriveGT'
+include ':app'

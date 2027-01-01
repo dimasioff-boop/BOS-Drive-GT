@@ -1,40 +1,37 @@
-name: Build BOS Drive GT APK
-
+name: BOS Drive GT 2.0 Alpha 2 USB
 on: [push, workflow_dispatch]
-
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
-
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Extract project
-        run: unzip -q BOS-Drive-GT-1.0-alpha2-source.zip -d project
-
-      - name: Install Android SDK
+      - name: Run unit tests and USB simulation
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Run tests
-        working-directory: project
-        run: bash tests/run.sh
-
-      - name: Build APK
-        working-directory: project
-        run: gradle --no-daemon :app:assembleDebug
-
+          bash tests/run.sh
+          bash tests/simulator/run.sh
+      - name: Install Android SDK packages
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+      - name: Build and verify APK
+        run: |
+          gradle --no-daemon :app:assembleDebug
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "versionName='2.0-alpha2-usb'"
+          cp "$APK" BOS-Drive-GT-2.0-Alpha2-USB.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: BOS-Drive-GT-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          name: BOS-Drive-GT-2.0-Alpha2-USB
+          path: BOS-Drive-GT-2.0-Alpha2-USB.apk
           if-no-files-found: error
