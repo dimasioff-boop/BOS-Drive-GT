@@ -35,6 +35,7 @@ public class UsbTest {
                     reply="OK\r>"; break;
                 case "010C": reply="SEARCHING...\r"+rpm+"\r>";break;
                 case "0105": reply=temp+"\r>";break;
+                case "0100": case "0140": reply="NO DATA\r>";break;
                 default: throw new AssertionError("Unexpected write: "+cmd);
             }
         }
@@ -65,7 +66,7 @@ public class UsbTest {
         b.delay=12000;
         Elm327.Sample s=elm.poll();
         check(s.rpm==750 && s.temp==84,"fragments, long initial search");
-        check(b.commands.equals(Arrays.asList("ATI","ATZ","ATE0","ATL0","ATS0","ATH0","ATSP0","010C","0105")),"commands");
+        check(b.commands.equals(Arrays.asList("ATI","ATZ","ATE0","ATL0","ATS0","ATH0","ATSP0","010C","0105","0100")),"commands");
         b.rpm="410C0000";b.temp="NO DATA";
         check(elm.poll().rpm==0,"engine off, valid zero");
         b.ms+=2100;

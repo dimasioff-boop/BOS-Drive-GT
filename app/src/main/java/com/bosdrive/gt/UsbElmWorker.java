@@ -10,7 +10,7 @@ import java.net.SocketTimeoutException;
 /** All blocking USB calls, including release, stay off the UI thread. */
 final class UsbElmWorker implements Runnable, Elm327.Wire {
     interface Sink {
-        void data(double rpm, double temp, String status, String detail);
+        void data(double rpm, double temp,double load,double volts,double fuel, String status, String detail);
         void ended(String status, String detail, boolean hadData);
     }
     private final UsbManager manager;
@@ -46,16 +46,16 @@ final class UsbElmWorker implements Runnable, Elm327.Wire {
             Elm327 elm=new Elm327(this);
             int baud=elm.identify(requestedRate);
             String link="ELM327 · "+baud+" бод";
-            sink.data(Double.NaN,Double.NaN,"USB · ELM",link+" · настройка");
+            sink.data(Double.NaN,Double.NaN,Double.NaN,Double.NaN,Double.NaN,"USB · ELM",link+" · настройка");
             elm.initialize();
             talkingToEcu=true;
-            sink.data(Double.NaN,Double.NaN,"USB · поиск ЭБУ",link+" · поиск протокола ЭБУ");
+            sink.data(Double.NaN,Double.NaN,Double.NaN,Double.NaN,Double.NaN,"USB · поиск ЭБУ",link+" · поиск протокола ЭБУ");
             while (!Thread.currentThread().isInterrupted()) {
                 Elm327.Sample sample=elm.poll();
                 hadData|=sample.any();
                 String state=sample.any() ? "USB · ЭБУ" : "USB · нет ЭБУ";
                 String info=sample.any() ? "данные ЭБУ" : "нет ответов ЭБУ";
-                sink.data(sample.rpm,sample.temp,state,link+" · "+info);
+                sink.data(sample.rpm,sample.temp,sample.load,sample.volts,sample.fuel,state,link+" · "+info);
                 Thread.sleep(350);
             }
         } catch (Elm327.NoAdapter e) {

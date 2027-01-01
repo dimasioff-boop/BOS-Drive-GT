@@ -93,4 +93,4 @@ for drv in ('Ftdi','Ch34x','Cp21xx','Prolific','CdcAcm'):
  make(d,drv+'SerialDriver','','UsbSerialDriver')
 make(d,'UsbSerialProber','''public static UsbSerialProber getDefaultProber(){return new UsbSerialProber();}
  public UsbSerialDriver probeDevice(android.hardware.usb.UsbDevice device){FtdiSerialDriver d=new FtdiSerialDriver();d.port.device=device;return d;}''')
-make(t,'Obd','interface Listener { void update(double rpm,double temp,String state); }')
+make(t,'Obd','interface Listener { void update(double rpm,double temp,double load,double volts,double fuel,String state); }')

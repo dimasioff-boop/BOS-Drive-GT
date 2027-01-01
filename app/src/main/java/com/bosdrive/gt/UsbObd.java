@@ -118,7 +118,7 @@ final class UsbObd {
     }
     private void say(String state, String why) {
         details=why;
-        listener.update(Double.NaN,Double.NaN,state);
+        listener.update(Double.NaN,Double.NaN,Double.NaN,Double.NaN,Double.NaN,state);
     }
     private static String serialOf(UsbDevice d) {
         try {
@@ -277,11 +277,11 @@ final class UsbObd {
         say("USB · поиск",adapterLabel+" · проверка ELM327");
         task=serial.submit(new UsbElmWorker(manager,o.port,prefs.getInt("usb_rate",0),
             new UsbElmWorker.Sink() {
-                public void data(double rpm,double temperature,String status,String info) {
+                public void data(double rpm,double temperature,double load,double volts,double fuel,String status,String info) {
                     ui.post(()->{
                         if (id!=generation || destroyed) return;
                         details=adapterLabel+"\n"+info;
-                        listener.update(rpm,temperature,status);
+                        listener.update(rpm,temperature,load,volts,fuel,status);
                     });
                 }
                 public void ended(String status,String info,boolean ok) {

@@ -1,4 +1,4 @@
-name: BOS Drive GT 2.0 Alpha 2 USB standalone
+name: BOS Drive GT 2.0 Alpha 3 USB standalone
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -29,13 +29,13 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" > badging.txt
-          grep -F "package: name='com.bosdrive.gt.usb'" badging.txt
+          grep -F "package: name='com.bosdrive.gt.alpha3'" badging.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml > manifest.txt
-          grep -F "BOS Drive GT USB" manifest.txt
-          grep -F "versionName='2.0-alpha2-usb'" badging.txt
-          cp "$APK" BOS-Drive-GT-2.0-USB-Standalone.apk
+          grep -F "BOS Drive GT Alpha 3" manifest.txt
+          grep -F "versionName='2.0-alpha3-usb'" badging.txt
+          cp "$APK" BOS-Drive-GT-2.0-Alpha3-USB.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: BOS-Drive-GT-2.0-USB-Standalone
-          path: BOS-Drive-GT-2.0-USB-Standalone.apk
+          name: BOS-Drive-GT-2.0-Alpha3-USB
+          path: BOS-Drive-GT-2.0-Alpha3-USB.apk
           if-no-files-found: error

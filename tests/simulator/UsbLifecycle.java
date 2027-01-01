@@ -20,7 +20,7 @@ public class UsbLifecycle {
  public static void main(String[] args) throws Exception {
   Activity a=new Activity();
   SharedPreferences p=new SharedPreferences();
-  UsbObd u=new UsbObd(a,p,(r,t,s)->{rpm=r;temp=t;label=s;});
+  UsbObd u=new UsbObd(a,p,(r,t,l,v,f,s)->{rpm=r;temp=t;label=s;});
   try {
    UsbManager m=a.m;
    UsbDevice x=new UsbDevice("1","ft-a"), y=new UsbDevice("2","ft-b");

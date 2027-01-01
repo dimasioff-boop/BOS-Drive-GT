@@ -5,12 +5,12 @@ android {
     namespace 'com.bosdrive.gt'
     compileSdk 35
     defaultConfig {
-        applicationId = (parallelUsb ? 'com.bosdrive.gt.usb' : 'com.bosdrive.gt')
+        applicationId = (parallelUsb ? 'com.bosdrive.gt.alpha3' : 'com.bosdrive.gt')
         minSdk 26
         targetSdk 32
-        versionCode 5
-        versionName '2.0-alpha2-usb'
-        manifestPlaceholders = [launcherTitle: (parallelUsb ? 'BOS Drive GT USB' : 'BOS Drive GT')]
+        versionCode 6
+        versionName '2.0-alpha3-usb'
+        manifestPlaceholders = [launcherTitle: (parallelUsb ? 'BOS Drive GT Alpha 3' : 'BOS Drive GT')]
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

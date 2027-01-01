@@ -27,6 +27,10 @@ final class Elm327 {
     private boolean first = true;
     private double coolant = Double.NaN;
     private long nextTemp;
+    private double load=Double.NaN,volts=Double.NaN,fuel=Double.NaN;
+    private int probe=0,extraIndex=0;
+    private boolean hasLoad,hasVolts,hasFuel;
+    private long nextExtra;
     Elm327(Wire wire) { this.wire = wire; }
 
     private static void check() throws InterruptedIOException {
@@ -84,11 +88,11 @@ final class Elm327 {
         misses=0;
         first=true;
         nextTemp=0;
-        coolant=Double.NaN;
+        coolant=Double.NaN;load=volts=fuel=Double.NaN;probe=extraIndex=0;nextExtra=0;hasLoad=hasVolts=hasFuel=false;
     }
     static final class Sample {
-        final double rpm, temp;
-        Sample(double r, double t) { rpm=r; temp=t; }
+        final double rpm, temp, load, volts, fuel;
+        Sample(double r, double t,double l,double v,double f) { rpm=r; temp=t;load=l;volts=v;fuel=f; }
         boolean any() { return Double.isFinite(rpm) || Double.isFinite(temp); }
     }
     Sample poll() throws IOException {
@@ -99,7 +103,19 @@ final class Elm327 {
             coolant=Pids.read(ask("0105",4500),"05");
             nextTemp=wire.millis()+2000;
         }
-        Sample sample=new Sample(rpm,coolant);
+        if (Double.isFinite(rpm)||Double.isFinite(coolant)) {
+            if(wire.millis()>=nextExtra){
+                if(probe==0){hasLoad=Pids.supported(ask("0100",4500),0,4);probe++;}
+                else if(probe==1){String supported=ask("0140",4500);hasVolts=Pids.supported(supported,64,0x42);hasFuel=Pids.supported(supported,64,0x5E);probe++;}
+                else {for(int i=0;i<3;i++){int index=extraIndex++%3;
+                    if(index==0&&hasLoad){load=Pids.read(ask("0104",4500),"04");break;}
+                    if(index==1&&hasVolts){volts=Pids.read(ask("0142",4500),"42");break;}
+                    if(index==2&&hasFuel){fuel=Pids.read(ask("015E",4500),"5E");break;}
+                }}
+                nextExtra=wire.millis()+800;
+            }
+        }else load=volts=fuel=Double.NaN;
+        Sample sample=new Sample(rpm,coolant,load,volts,fuel);
         if (sample.any()) misses=0;
         else if (++misses>=3) throw new NoEcu();
         return sample;
