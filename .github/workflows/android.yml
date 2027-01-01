@@ -1,4 +1,4 @@
-name: BOS Drive GT 2.0 Alpha 2 USB
+name: BOS Drive GT 2.0 Alpha 2 USB standalone
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -25,13 +25,16 @@ jobs:
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
       - name: Build and verify APK
         run: |
-          gradle --no-daemon :app:assembleDebug
+          gradle --no-daemon -PusbParallel :app:assembleDebug
           APK=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "versionName='2.0-alpha2-usb'"
-          cp "$APK" BOS-Drive-GT-2.0-Alpha2-USB.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" > badging.txt
+          grep -F "package: name='com.bosdrive.gt.usb'" badging.txt
+          grep -F "BOS Drive GT USB" badging.txt
+          grep -F "versionName='2.0-alpha2-usb'" badging.txt
+          cp "$APK" BOS-Drive-GT-2.0-USB-Standalone.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: BOS-Drive-GT-2.0-Alpha2-USB
-          path: BOS-Drive-GT-2.0-Alpha2-USB.apk
+          name: BOS-Drive-GT-2.0-USB-Standalone
+          path: BOS-Drive-GT-2.0-USB-Standalone.apk
           if-no-files-found: error

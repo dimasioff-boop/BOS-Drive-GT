@@ -1,11 +1,22 @@
 plugins { id 'com.android.application' }
-android {
- namespace 'com.bosdrive.gt'
- compileSdk 35
- defaultConfig { applicationId 'com.bosdrive.gt'; minSdk 26; targetSdk 32; versionCode 5; versionName '2.0-alpha2-usb' }
- compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-}
 
+def parallelUsb = project.hasProperty('usbParallel')
+android {
+    namespace 'com.bosdrive.gt'
+    compileSdk 35
+    defaultConfig {
+        applicationId = (parallelUsb ? 'com.bosdrive.gt.usb' : 'com.bosdrive.gt')
+        minSdk 26
+        targetSdk 32
+        versionCode 5
+        versionName '2.0-alpha2-usb'
+        manifestPlaceholders = [launcherTitle: (parallelUsb ? 'BOS Drive GT USB' : 'BOS Drive GT')]
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
 dependencies {
     implementation 'com.github.mik3y:usb-serial-for-android:3.9.0'
 }
