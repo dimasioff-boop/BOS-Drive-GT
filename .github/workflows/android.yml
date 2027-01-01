@@ -30,7 +30,8 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" > badging.txt
           grep -F "package: name='com.bosdrive.gt.usb'" badging.txt
-          grep -F "BOS Drive GT USB" badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml > manifest.txt
+          grep -F "BOS Drive GT USB" manifest.txt
           grep -F "versionName='2.0-alpha2-usb'" badging.txt
           cp "$APK" BOS-Drive-GT-2.0-USB-Standalone.apk
       - uses: actions/upload-artifact@v4
